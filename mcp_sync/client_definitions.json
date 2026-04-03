@@ -60,6 +60,17 @@
       "config_format": "json",
       "mcp_key": "mcpServers"
     },
+    "vscode-mcp": {
+      "name": "VSCode Copilot",
+      "description": "Vscode Copilot MCP settings",
+      "paths": {
+        "darwin": "~/Library/Application Support/Code/User/mcp.json",
+        "windows": "%APPDATA%/Code/User/mcp.json",
+        "linux": "~/.config/Code/User/mcp.json"
+      },
+      "config_format": "json",
+      "mcp_key": "servers"
+    },
     "cursor": {
       "name": "Cursor",
       "description": "Cursor AI code editor",

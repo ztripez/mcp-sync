@@ -76,7 +76,7 @@ class Settings:
     def _save_locations_config(self, config: LocationsConfig) -> None:
         """Save locations configuration."""
         with open(self.locations_file, "w") as f:
-            json.dump(config.model_dump(), f, indent=2)
+            json.dump(config.model_dump(exclude_none=True), f, indent=2)
 
     def get_global_config(self) -> GlobalConfig:
         """Get global configuration."""
@@ -107,7 +107,7 @@ class Settings:
     def _save_global_config(self, config: GlobalConfig) -> None:
         """Save global configuration."""
         with open(self.global_config_file, "w") as f:
-            json.dump(config.model_dump(), f, indent=2)
+            json.dump(config.model_dump(exclude_none=True), f, indent=2)
 
     def _migrate_server_config(self, config: dict) -> dict:
         """Migrate old server config format to new format."""
@@ -168,9 +168,9 @@ class Settings:
     def _save_user_client_definitions(self, definitions: ClientDefinitions) -> None:
         """Save user client definitions."""
         with open(self.user_client_definitions_file, "w") as f:
-            json.dump(definitions.model_dump(), f, indent=2)
+            json.dump(definitions.model_dump(exclude_none=True), f, indent=2)
 
-    def add_location(self, path: str, name: str | None = None) -> bool:
+    def add_location(self, path: str, name: str | None = None, mcp_key: str | None = None) -> bool:
         """Add a new location."""
         config = self.get_locations_config()
 
@@ -181,7 +181,12 @@ class Settings:
 
         # Add new location
         location_name = name or Path(path).stem
-        new_location = LocationConfig(path=path, name=location_name, type="manual")
+        new_location = LocationConfig(
+            path=path, 
+            name=location_name, 
+            type="manual",
+            mcp_key=mcp_key or "mcpServers"
+        )
         config.locations.append(new_location)
         self._save_locations_config(config)
         return True

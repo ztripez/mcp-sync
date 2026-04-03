@@ -73,9 +73,12 @@ cd mcp-sync
 - `mcp-sync diff` - Show config differences
 
 ### Config Location Management
-- `mcp-sync add-location <path> [--name <alias>]` - Register custom config file
+- `mcp-sync add-location <path> [--name <alias>] [--mcp-key <key>]` - Register custom config file
 - `mcp-sync remove-location <path>` - Unregister config location
 - `mcp-sync list-locations` - Show all registered config paths
+
+Use `--mcp-key` when the target config stores MCP servers under a key other than `mcpServers`.
+If omitted, `mcpServers` is used.
 
 ### Sync Operations
 - `mcp-sync sync` - Sync all registered configs
@@ -202,10 +205,17 @@ mcp-sync status
       "env": {
         "API_KEY": "your-api-key"
       }
+      },
+      "http-server": {
+         "type": "http",
+         "url": "https://example.com/mcp"
     }
   }
 }
 ```
+
+For transport-aware configs, `type` can be set to `http` and `command` becomes optional.
+`url`/`serverUrl` are supported for HTTP/SSE-style servers, and `mcp_key` defaults to `mcpServers` unless a client definition overrides it.
 
 ## Development
 

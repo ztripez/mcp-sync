@@ -64,8 +64,8 @@ class TestMCPServerConfig:
         """Test creating MCPServerConfig with minimal required fields."""
         config = MCPServerConfig(command="echo")
         assert config.command == "echo"
-        assert config.args == []
-        assert config.env == {}
+        assert config.args is None
+        assert config.env is None
 
     def test_command_field_validation_non_empty(self):
         """Test that command field cannot be empty."""
@@ -85,10 +85,31 @@ class TestMCPServerConfig:
         assert error["type"] == "value_error"
         assert "Command cannot be empty" in str(exc_info.value)
 
+    def test_http_type_allows_missing_command(self):
+        """Test that HTTP transport does not require a command."""
+        config = MCPServerConfig(type="http", url="https://example.com/mcp")
+        assert config.type == "http"
+        assert config.command is None
+
+    def test_http_type_allows_whitespace_command(self):
+        """Test that HTTP transport ignores empty command values."""
+        config = MCPServerConfig(type="http", command="   ", url="https://example.com/mcp")
+        assert config.type == "http"
+        assert config.command == "   "
+
+    def test_non_http_type_requires_command(self):
+        """Test that non-HTTP transport still requires a non-empty command."""
+        with pytest.raises(ValidationError) as exc_info:
+            MCPServerConfig(type="stdio", command="   ")
+
+        error = exc_info.value.errors()[0]
+        assert error["type"] == "value_error"
+        assert "Command cannot be empty" in str(exc_info.value)
+
     def test_optional_args_field(self):
         """Test optional args field handling."""
         config = MCPServerConfig(command="test")
-        assert config.args == []
+        assert config.args is None
 
         config_with_args = MCPServerConfig(command="test", args=["--verbose"])
         assert config_with_args.args == ["--verbose"]
@@ -96,7 +117,7 @@ class TestMCPServerConfig:
     def test_optional_env_field(self):
         """Test optional env field handling."""
         config = MCPServerConfig(command="test")
-        assert config.env == {}
+        assert config.env is None
 
         config_with_env = MCPServerConfig(command="test", env={"KEY": "value"})
         assert config_with_env.env == {"KEY": "value"}

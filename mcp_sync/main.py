@@ -41,6 +41,7 @@ def create_parser():
     )
     add_location_parser.add_argument("path", help="Path to config file")
     add_location_parser.add_argument("--name", help="Friendly name for the location")
+    add_location_parser.add_argument("--mcp-key", help="Key for MCP servers in config (e.g., servers)")
 
     remove_location_parser = subparsers.add_parser(
         "remove-location", help="Unregister config location"
@@ -137,7 +138,7 @@ def main():
             case "diff":
                 handle_diff(sync_engine)
             case "add-location":
-                handle_add_location(settings, args.path, args.name)
+                handle_add_location(settings, args.path, args.name, args.mcp_key)
             case "remove-location":
                 handle_remove_location(settings, args.path)
             case "list-locations":
@@ -224,7 +225,8 @@ def handle_scan(repository):
             print(f"  Status: {status}")
 
             if config_info["config"] and status == "found":
-                mcp_servers = config_info["config"].get("mcpServers", {})
+                mcp_key = location.get("mcp_key", "mcpServers")
+                mcp_servers = config_info["config"].get(mcp_key, {})
                 if mcp_servers:
                     print(f"  Servers: {', '.join(mcp_servers.keys())}")
                 else:
@@ -287,11 +289,13 @@ def handle_diff(sync_engine):
             print(f"    Master ({conflict['source']}): {conflict['master']}")
 
 
-def handle_add_location(settings, path, name):
-    if settings.add_location(path, name):
+def handle_add_location(settings, path, name, mcp_key):
+    if settings.add_location(path, name, mcp_key):
         print(f"Added location: {path}")
         if name:
             print(f"  Name: {name}")
+        if mcp_key:
+            print(f"  MCP Key: {mcp_key}")
     else:
         print(f"Location already exists: {path}")
 

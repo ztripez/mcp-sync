@@ -48,6 +48,7 @@ class ClientRepository:
                     "config_type": "cli",
                     "client_name": client_config.name,
                     "description": client_config.description,
+                    "mcp_key": client_config.mcp_key,
                 }
         else:
             platform_name = self._get_platform_name()
@@ -69,6 +70,7 @@ class ClientRepository:
                         "config_type": "file",
                         "client_name": client_config.name,
                         "description": client_config.description,
+                        "mcp_key": client_config.mcp_key,
                     }
 
         return None

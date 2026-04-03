@@ -88,7 +88,7 @@ class SyncEngine:
             global_config = self.settings.get_global_config()
             global_servers = global_config.mcpServers
             for name, config in global_servers.items():
-                master_servers[name] = {**config.model_dump(), "_source": "global"}
+                master_servers[name] = {**config.model_dump(exclude_none=True), "_source": "global"}
 
         # Add project servers (override global)
         if not global_only:
@@ -151,7 +151,8 @@ class SyncEngine:
             return
 
         # Extract current MCP servers
-        current_servers = current_config.get("mcpServers", {})
+        mcp_key = location.get("mcp_key", "mcpServers")
+        current_servers = current_config.get(mcp_key, {})
 
         # Build new server list
         new_servers = {}
@@ -184,10 +185,10 @@ class SyncEngine:
 
         # Update config
         new_config = current_config.copy()
-        new_config["mcpServers"] = new_servers
+        new_config[mcp_key] = new_servers
 
         # Check if changes are needed
-        if current_config.get("mcpServers", {}) != new_servers:
+        if current_config.get(mcp_key, {}) != new_servers:
             if not result.dry_run:
                 # Ensure directory exists
                 location_path.parent.mkdir(parents=True, exist_ok=True)
@@ -327,15 +328,6 @@ class SyncEngine:
                 for name, config in new_servers.items():
                     if name not in current_servers or current_servers[name] != config:
                         # Check if this is a URL-based server (SSE/HTTP)
-                        url = config.get("url")
-                        if url:
-                            # This is a URL-based server - skip for now
-                            self.logger.info(
-                                f"Skipping URL-based server {name} (URL: {url}) - "
-                                "CLI client URL support not fully implemented"
-                            )
-                            continue
-
                         command = config.get("command", [])
                         args = config.get("args", []) or []
                         env_vars = config.get("env", {})
@@ -377,7 +369,7 @@ class SyncEngine:
         # Global servers
         global_config = self.settings.get_global_config()
         status["global_servers"] = {
-            name: config.model_dump() for name, config in global_config.mcpServers.items()
+            name: config.model_dump(exclude_none=True) for name, config in global_config.mcpServers.items()
         }
 
         # Project servers
@@ -411,7 +403,8 @@ class SyncEngine:
                 location_path = Path(location["path"])
                 config = self._read_json_config(location_path)
                 if config is not None:
-                    status["location_servers"][location["name"]] = config.get("mcpServers", {})
+                    mcp_key = location.get("mcp_key", "mcpServers")
+                    status["location_servers"][location["name"]] = config.get(mcp_key, {})
                 else:
                     status["location_servers"][location["name"]] = "error"
 
@@ -611,15 +604,8 @@ class SyncEngine:
                     result.skipped_servers.append(server_name)
                     continue
 
-                # Skip URL-based servers as they're not supported by MCPServerConfig
+                # Support URL-based servers
                 config_data = server_info["config"].copy()
-                if "url" in config_data and "command" not in config_data:
-                    self.logger.info(
-                        f"Skipping URL-based server {server_name} - "
-                        "not supported by current config model"
-                    )
-                    result.skipped_servers.append(server_name)
-                    continue
 
                 # Normalize command format for MCPServerConfig validation
                 # Command should be a string, args should be an array
@@ -630,11 +616,11 @@ class SyncEngine:
                         config_data["command"] = command_list[0]
                         config_data["args"] = command_list[1:] + config_data.get("args", [])
 
-                # Ensure args and env are properly formatted
-                if "args" not in config_data:
-                    config_data["args"] = []
-                if "env" not in config_data:
-                    config_data["env"] = {}
+                # Ensure args and env are only present if they have values
+                if not config_data.get("args"):
+                    config_data.pop("args", None)
+                if not config_data.get("env"):
+                    config_data.pop("env", None)
 
                 try:
                     server_config = MCPServerConfig(**config_data)

@@ -1,21 +1,24 @@
 """Pydantic models for configuration validation."""
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class MCPServerConfig(BaseModel):
     """Configuration for an MCP server."""
 
-    command: str = Field(..., description="Command to run the server")
-    args: list[str] = Field(default_factory=list, description="Additional arguments")
-    env: dict[str, str] = Field(default_factory=dict, description="Environment variables")
+    command: str | None = Field(default=None, description="Command to run the server")
+    args: list[str] | None = Field(default=None, description="Additional arguments")
+    env: dict[str, str] | None = Field(default=None, description="Environment variables")
+    type: str | None = Field(default=None, description="Transport type (e.g., http)")
+    url: str | None = Field(default=None, description="URL for HTTP/SSE transport")
+    serverUrl: str | None = Field(default=None, description="Antigravity-specific URL field")
 
-    @field_validator("command")
-    @classmethod
-    def validate_command(cls, v):
-        if not v or not v.strip():
+    @model_validator(mode="after")
+    def validate_command(self):
+        # command is only required if transport type is not HTTP
+        if (self.type or "").strip().lower() != "http" and (not self.command or not self.command.strip()):
             raise ValueError("Command cannot be empty")
-        return v
+        return self
 
 
 class MCPClientConfig(BaseModel):
@@ -29,6 +32,7 @@ class MCPClientConfig(BaseModel):
     cli_commands: dict[str, str] | None = Field(
         default=None, description="CLI commands for management"
     )
+    mcp_key: str = Field(default="mcpServers", description="Key for MCP servers in config (e.g., mcpServers or servers)")
 
     @field_validator("config_type")
     @classmethod
@@ -47,6 +51,7 @@ class LocationConfig(BaseModel):
     config_type: str = Field(default="file", description="Type of configuration")
     client_name: str | None = Field(default=None, description="Name of the client")
     description: str | None = Field(default=None, description="Description of the location")
+    mcp_key: str = Field(default="mcpServers", description="Key for MCP servers in config")
 
 
 class GlobalConfig(BaseModel):
