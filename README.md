@@ -86,7 +86,7 @@ cd mcp-sync
 
 ### Server Management
 - `mcp-sync add-server <name>` - Add MCP server to sync (interactive prompts)
-- `mcp-sync add-server <name> --command <cmd> --args <args> --env <vars> --scope <global|project>` - Add server with inline parameters
+- `mcp-sync add-server <name> --cmd <cmd> --args <args> --env <vars> --scope <global|project>` - Add server with inline parameters
 - `mcp-sync remove-server <name>` - Remove server from sync (interactive prompts)
 - `mcp-sync remove-server <name> --scope <global|project>` - Remove server with inline scope
 - `mcp-sync list-servers` - Show all managed servers
@@ -110,7 +110,7 @@ mcp-sync add-server filesystem
 
 Automated example:
 ```bash
-mcp-sync add-server filesystem --command npx --args "-y,@modelcontextprotocol/server-filesystem,/home/user/docs" --scope global
+mcp-sync add-server filesystem --cmd npx --args="-y,@modelcontextprotocol/server-filesystem,/home/user/docs" --scope global
 ```
 
 ### Project Management
@@ -138,6 +138,14 @@ mcp-sync add-server filesystem --command npx --args "-y,@modelcontextprotocol/se
 3. **Tool Configs** (Auto-discovered locations)
    - Claude Desktop, VS Code, Cline, etc.
    - Updated by sync operations
+
+The global config file lives under the platformdirs config directory (`platformdirs.user_config_dir("mcp-sync")`), which is OS-specific:
+
+- **Linux**: `~/.config/mcp-sync/global.json`
+- **macOS**: `~/Library/Application Support/mcp-sync/global.json`
+- **Windows**: `%LOCALAPPDATA%\mcp-sync\global.json` (e.g. `C:\Users\<username>\AppData\Local\mcp-sync\global.json`)
+
+`mcp-sync status` and `mcp-sync list-locations` show the paths the application actually reads, so use those to confirm before editing files by hand.
 
 ## Supported Tools
 

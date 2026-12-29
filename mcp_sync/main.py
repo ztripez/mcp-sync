@@ -380,7 +380,7 @@ def handle_add_server(sync_engine, args):
 
 def _build_server_config_from_args(args) -> dict[str, Any]:
     """Build server config from inline command arguments"""
-    config: dict[str, Any] = {"command": [args.server_cmd]}
+    config: dict[str, Any] = {"command": args.server_cmd}
 
     if args.args:
         # Split by comma if comma exists, otherwise split by spaces
@@ -420,7 +420,7 @@ def _prompt_for_server_config(name) -> dict[str, Any]:
     print(f"\nEnter server configuration for '{name}':")
     command = input("Command: ").strip()
 
-    config: dict[str, Any] = {"command": [command]}
+    config: dict[str, Any] = {"command": command}
 
     args_input = input("Args (space-separated): ").strip()
     if args_input:
